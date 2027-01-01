@@ -1,0 +1,35 @@
+name: Build Mace Evolution
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'MaceEvolution-Source.zip'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Extract project
+        run: unzip -q MaceEvolution-Source.zip -d project
+
+      - name: Build JAR
+        run: |
+          POM=$(find project -name pom.xml | head -1)
+          mvn -f "$POM" clean package
+
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: MaceEvolution-JAR
+          path: project/**/target/*.jar
